@@ -1,0 +1,119 @@
+========================================================
+SECURITY GROUPS — bootcamp-vpc
+========================================================
+Generated: 2026-05-08
+VPC: vpc-0bf2cbef40f848612 (bootcamp-vpc)
+Region: eu-central-1
+
+Design principle: Security group chaining (SG ID references, not CIDRs)
+                  ensures tier isolation is identity-based, not IP-based.
+
+--------------------------------------------------------
+1. alb-sg — Application Load Balancer
+--------------------------------------------------------
+Group ID:    sg-096196bf5b5532a62
+Group Name:  alb-sg
+VPC:         vpc-0bf2cbef40f848612
+Description: Security group for Application Load Balancer
+
+INBOUND RULES:
+  Protocol  Port   Source          Description
+  --------  -----  --------------  ----------------------------
+  TCP       80     0.0.0.0/0       Public HTTP access
+  TCP       443    0.0.0.0/0       Public HTTPS access (reserved)
+
+OUTBOUND RULES:
+  Protocol  Port   Destination     Description
+  --------  -----  --------------  ----------------------------
+  All       All    0.0.0.0/0       Allow ALB to forward to targets
+
+Rationale:
+  - Port 80 and 443 open to internet — ALB is the public entry point
+  - Port 443 reserved for future TLS/ACM addition
+  - All outbound allowed so ALB can reach application tier instances
+  - ALB itself holds no sensitive data; traffic is logged by VPC Flow Logs
+
+--------------------------------------------------------
+2. web-servers-sg — Application Tier EC2 Instances
+--------------------------------------------------------
+Group ID:    sg-0723cd21f990c0c13
+Group Name:  web-servers-sg
+VPC:         vpc-0bf2cbef40f848612
+Description: App tier — allows HTTP from ALB only
+
+INBOUND RULES:
+  Protocol  Port   Source                    Description
+  --------  -----  ------------------------  ----------------------------
+  TCP       80     sg-096196bf5b5532a62      HTTP from alb-sg only
+                   (alb-sg)
+
+  NOTE: No port 22 (SSH). Instances managed via SSM Session Manager.
+        No public IP assigned — instances not internet-reachable.
+
+OUTBOUND RULES:
+  Protocol  Port   Destination               Description
+  --------  -----  ------------------------  ----------------------------
+  TCP       80     0.0.0.0/0                 Outbound HTTP (pkg updates via NAT)
+  TCP       443    0.0.0.0/0                 Outbound HTTPS (npm, AWS APIs)
+  TCP       3306   sg-035a61db6c3c2bc69      MySQL to data-tier-sg
+                   (data-tier-sg)
+  TCP       5432   sg-035a61db6c3c2bc69      PostgreSQL to data-tier-sg
+                   (data-tier-sg)
+
+Rationale:
+  - Inbound port 80 referenced by ALB SG ID (not CIDR) — only the ALB
+    can reach the instances, regardless of ALB's internal IP
+  - Outbound 80/443 needed for NAT GW-routed package updates
+  - Outbound DB ports scoped to data-tier-sg — not to a subnet CIDR
+
+--------------------------------------------------------
+3. data-tier-sg — Data Tier EC2 Instances
+--------------------------------------------------------
+Group ID:    sg-035a61db6c3c2bc69
+Group Name:  data-tier-sg
+VPC:         vpc-0bf2cbef40f848612
+Description: Data tier — DB ports from app tier only · deny all egress
+
+INBOUND RULES:
+  Protocol  Port   Source                    Description
+  --------  -----  ------------------------  ----------------------------
+  TCP       3306   sg-0723cd21f990c0c13      MySQL from web-servers-sg only
+                   (web-servers-sg)
+  TCP       5432   sg-0723cd21f990c0c13      PostgreSQL from web-servers-sg only
+                   (web-servers-sg)
+
+  NOTE: No public access. No SSH (port 22). No 0.0.0.0/0 source.
+
+OUTBOUND RULES:
+  (none — all egress denied)
+
+Rationale:
+  - Data tier has NO outbound internet access — prevents data exfiltration
+  - Inbound locked to web-servers-sg ID — only app-tier EC2s with this
+    SG attached can connect, even if rogue instances are in the same subnet
+  - Port 22 never allowed — data servers not accessible via SSH
+
+--------------------------------------------------------
+4. connectivity-test-sg — Connectivity Testing (bastion)
+--------------------------------------------------------
+Group ID:    sg-082a45e0e0aec4cab
+Group Name:  connectivity-test-sg
+VPC:         vpc-0bf2cbef40f848612
+Description: Bastion SG for initial connectivity verification
+
+Status: Bastion for jumping to EC2 instances via ssh 22.
+
+========================================================
+SECURITY GROUP CHAIN SUMMARY
+========================================================
+
+Internet → [alb-sg: 80/443 from 0.0.0.0/0]
+               ↓ forwards via round-robin
+           [web-servers-sg: 80 from alb-sg only]
+               ↓ probes via TCP
+           [data-tier-sg: 3306/5432 from web-servers-sg only]
+               ✗ (no egress from data tier - except for app tier due to stateful nature)
+
+Direct internet → app tier: BLOCKED (no public IP + no permissive SG)
+Direct internet → data tier: BLOCKED (no public IP + no permissive SG)
+Cross-tier lateral access: BLOCKED (SG IDs, not CIDRs)

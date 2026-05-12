@@ -1,0 +1,148 @@
+========================================================
+VPC CONFIGURATION — bootcamp-vpc
+========================================================
+Generated: 2026-05-08
+Region: eu-central-1 (Europe — Frankfurt)
+
+--------------------------------------------------------
+VPC
+--------------------------------------------------------
+Name:            bootcamp-vpc
+VPC ID:          vpc-0bf2cbef40f848612
+CIDR Block:      10.0.0.0/16
+State:           available
+Tenancy:         default
+DNS Resolution:  enabled
+DNS Hostnames:   enabled
+Default VPC:     No
+Owner ID:        871939031886
+
+--------------------------------------------------------
+INTERNET GATEWAY
+--------------------------------------------------------
+Name:            bootcamp-igw
+IGW ID:          igw-00acff96b4769d667
+State:           Attached
+VPC:             vpc-0bf2cbef40f848612 (bootcamp-vpc)
+
+--------------------------------------------------------
+NAT GATEWAYS
+--------------------------------------------------------
+Name:            bootcamp-nat-gw
+NAT GW ID:       nat-0828cfa80718fd264
+AZ:              eu-central-1a
+Subnet:          subnet-0ca407a4b0bb5a224 (public-subnet-1a)
+Elastic IP:      52.29.153.36
+Private IP:      10.0.1.123
+State:           Available
+Type:            Public
+
+Name:            bootcamp-nat-gw-02
+NAT GW ID:       nat-0df23395c86d91f74
+AZ:              eu-central-1b
+Subnet:          subnet-0c3b098bdd986a620 (public-subnet-1b)
+Elastic IP:      3.72.213.90
+Private IP:      10.0.2.197
+State:           Available
+Type:            Public
+
+Note: Two NAT Gateways deployed for Multi-AZ high availability.
+      Each AZ's private subnets use their local NAT Gateway.
+
+--------------------------------------------------------
+SUBNETS
+--------------------------------------------------------
+Name:            public-subnet-1a
+Subnet ID:       subnet-0ca407a4b0bb5a224
+CIDR:            10.0.1.0/24
+AZ:              eu-central-1a (euc1-az2)
+VPC:             vpc-0bf2cbef40f848612
+Type:            Public (auto-assign public IP: yes)
+Tier:            Presentation (ALB node, NAT GW)
+Available IPs:   248
+
+Name:            public-subnet-1b
+Subnet ID:       subnet-0c3b098bdd986a620
+CIDR:            10.0.2.0/24
+AZ:              eu-central-1b (euc1-az3)
+VPC:             vpc-0bf2cbef40f848612
+Type:            Public (auto-assign public IP: yes)
+Tier:            Presentation (ALB node, NAT GW)
+Available IPs:   249
+
+Name:            private-subnet-1a
+Subnet ID:       subnet-0747638db7ecc4825
+CIDR:            10.0.11.0/24
+AZ:              eu-central-1a (euc1-az2)
+VPC:             vpc-0bf2cbef40f848612
+Type:            Private (auto-assign public IP: no)
+Tier:            Application (3 × EC2 t3.micro)
+Available IPs:   242
+
+Name:            private-subnet-1b
+Subnet ID:       subnet-0e344b9e17c55feb9
+CIDR:            10.0.12.0/24
+AZ:              eu-central-1b (euc1-az3)
+VPC:             vpc-0bf2cbef40f848612
+Type:            Private (auto-assign public IP: no)
+Tier:            Application (3 × EC2 t3.micro)
+Available IPs:   244
+
+Name:            data-subnet-1a
+Subnet ID:       subnet-023f07fc8b49a41da
+CIDR:            10.0.21.0/24
+AZ:              eu-central-1a (euc1-az2)
+VPC:             vpc-0bf2cbef40f848612
+Type:            Private (auto-assign public IP: no)
+Tier:            Data (DB simulation EC2)
+Tags:            Tier=data
+Available IPs:   250
+
+Name:            data-subnet-1b
+Subnet ID:       subnet-0dcb53e5d595b7758
+CIDR:            10.0.22.0/24
+AZ:              eu-central-1b (euc1-az3)
+VPC:             vpc-0bf2cbef40f848612
+Type:            Private (auto-assign public IP: no)
+Tier:            Data (DB simulation EC2)
+Tags:            Tier=data
+Available IPs:   250
+
+--------------------------------------------------------
+ROUTE TABLES
+--------------------------------------------------------
+Name:            public-rt
+Route Table ID:  rtb-02e91c4aaa22c351a
+VPC:             vpc-0bf2cbef40f848612
+Associated:      public-subnet-1a, public-subnet-1b
+Routes:
+  10.0.0.0/16  →  local
+  0.0.0.0/0    →  igw-00acff96b4769d667 (bootcamp-igw)
+
+Name:            private-rt
+Route Table ID:  rtb-0c1ecb4a179041b79
+VPC:             vpc-0bf2cbef40f848612
+Associated:      private-subnet-1a, data-subnet-1a
+Routes:
+  10.0.0.0/16  →  local
+  0.0.0.0/0    →  nat-0828cfa80718fd264 (bootcamp-nat-gw, AZ-a)
+
+Name:            private-rt-02
+Route Table ID:  rtb-0a53ae198a7c8c337
+VPC:             vpc-0bf2cbef40f848612
+Associated:      private-subnet-1b, data-subnet-1b
+Routes:
+  10.0.0.0/16  →  local
+  0.0.0.0/0    →  nat-0df23395c86d91f74 (bootcamp-nat-gw-02, AZ-b)
+
+--------------------------------------------------------
+VPC FLOW LOGS
+--------------------------------------------------------
+Flow Log ID:     fl-0a2409ac85cedf3c5
+Name:            vpc-flow-log
+State:           Active
+Destination:     CloudWatch Logs
+Log Group:       /ec2/apache/logs
+Traffic Type:    All (ACCEPT + REJECT)
+IAM Role:        arn:aws:iam::871939031886:role/service-role/VPCFlowLogs-Cloudwatch-1778160430450
+Max Aggregation: 10 minutes

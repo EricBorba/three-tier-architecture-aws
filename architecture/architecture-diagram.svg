@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 740" font-family="'Segoe UI', Arial, sans-serif">
+  <!-- Background -->
+  <rect width="960" height="740" fill="#0f1117"/>
+
+  <!-- Title -->
+  <text x="480" y="38" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="bold">3-Tier Cloud Architecture — AWS eu-central-1</text>
+  <text x="480" y="58" text-anchor="middle" fill="#64748b" font-size="12">bootcamp-vpc · 10.0.0.0/16 · eu-central-1</text>
+
+  <!-- ── INTERNET ── -->
+  <rect x="380" y="72" width="200" height="44" rx="8" fill="#1e2d45" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="480" y="90" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">🌐  Internet</text>
+  <text x="480" y="108" text-anchor="middle" fill="#94a3b8" font-size="11">Public Users</text>
+
+  <!-- Arrow: Internet → ALB -->
+  <line x1="480" y1="116" x2="480" y2="148" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-blue)"/>
+
+  <!-- ── TIER 1: PRESENTATION ── -->
+  <rect x="20" y="148" width="920" height="140" rx="10" fill="#111827" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="36" y="168" fill="#38bdf8" font-size="11" font-weight="bold">TIER 1 — PRESENTATION</text>
+  <text x="36" y="183" fill="#475569" font-size="10">public-subnet-1a (10.0.1.0/24) · eu-central-1a  |  public-subnet-1b (10.0.2.0/24) · eu-central-1b</text>
+
+  <!-- ALB box -->
+  <rect x="60" y="196" width="560" height="62" rx="8" fill="#1a2233" stroke="#38bdf8" stroke-width="2"/>
+  <text x="340" y="219" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">⚖  Application Load Balancer</text>
+  <text x="340" y="235" text-anchor="middle" fill="#94a3b8" font-size="11">web-alb · internet-facing · HTTP:80</text>
+  <text x="340" y="250" text-anchor="middle" fill="#475569" font-size="10">web-alb-1083040517.eu-central-1.elb.amazonaws.com</text>
+
+  <!-- Bastion Host box (in public-subnet-1a, no connection to ALB) -->
+  <rect x="648" y="196" width="256" height="62" rx="8" fill="#1a2233" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="776" y="216" text-anchor="middle" fill="#a78bfa" font-size="11" font-weight="bold">🔐  Bastion Host</text>
+  <text x="776" y="232" text-anchor="middle" fill="#94a3b8" font-size="10">connectivity-test-sg · sg-082a45e0e0aec4cab</text>
+  <text x="776" y="246" text-anchor="middle" fill="#475569" font-size="9">public-subnet-1a · port 22 inbound</text>
+  <text x="776" y="260" text-anchor="middle" fill="#475569" font-size="9">SSH jump → app-tier (ssh -J)</text>
+
+  <!-- Arrows: ALB → App instances -->
+  <line x1="280" y1="258" x2="200" y2="340" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <line x1="340" y1="258" x2="340" y2="340" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <line x1="400" y1="258" x2="600" y2="340" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+
+  <!-- ── TIER 2: APPLICATION + ASG ── -->
+  <rect x="20" y="338" width="920" height="180" rx="10" fill="#111827" stroke="#1e4d3a" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="36" y="358" fill="#34d399" font-size="11" font-weight="bold">TIER 2 — APPLICATION</text>
+  <text x="168" y="358" fill="#64748b" font-size="10"> · asg-appserver-tier (min=2 · desired=6 · max=6)</text>
+  <text x="36" y="373" fill="#475569" font-size="10">private-subnet-1a (10.0.11.0/24) · eu-central-1a  |  private-subnet-1b (10.0.12.0/24) · eu-central-1b</text>
+
+  <!-- ASG dashed boundary -->
+  <rect x="32" y="378" width="896" height="122" rx="7" fill="none" stroke="#34d399" stroke-width="1" stroke-dasharray="3,3" opacity="0.5"/>
+  <text x="480" y="393" text-anchor="middle" fill="#34d399" font-size="9" opacity="0.7">Auto Scaling Group boundary</text>
+
+  <!-- AZ-a box -->
+  <rect x="40" y="398" width="406" height="92" rx="8" fill="#0f1117" stroke="#1e4d3a" stroke-width="1"/>
+  <text x="243" y="415" text-anchor="middle" fill="#64748b" font-size="10">eu-central-1a</text>
+
+  <rect x="54" y="422" width="114" height="58" rx="6" fill="#1a2233" stroke="#34d399" stroke-width="1"/>
+  <text x="111" y="442" text-anchor="middle" fill="#34d399" font-size="10">📦 EC2</text>
+  <text x="111" y="456" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="bold">app-server-1a-1</text>
+  <text x="111" y="468" text-anchor="middle" fill="#475569" font-size="8">t3.micro · Node.js</text>
+
+  <rect x="182" y="422" width="114" height="58" rx="6" fill="#1a2233" stroke="#34d399" stroke-width="1"/>
+  <text x="239" y="442" text-anchor="middle" fill="#34d399" font-size="10">📦 EC2</text>
+  <text x="239" y="456" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="bold">app-server-1a-2</text>
+  <text x="239" y="468" text-anchor="middle" fill="#475569" font-size="8">t3.micro · Node.js</text>
+
+  <rect x="310" y="422" width="114" height="58" rx="6" fill="#1a2233" stroke="#34d399" stroke-width="1"/>
+  <text x="367" y="442" text-anchor="middle" fill="#34d399" font-size="10">📦 EC2</text>
+  <text x="367" y="456" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="bold">app-server-1a-3</text>
+  <text x="367" y="468" text-anchor="middle" fill="#475569" font-size="8">t3.micro · Node.js</text>
+
+  <!-- AZ-b box -->
+  <rect x="514" y="398" width="406" height="92" rx="8" fill="#0f1117" stroke="#1e4d3a" stroke-width="1"/>
+  <text x="717" y="415" text-anchor="middle" fill="#64748b" font-size="10">eu-central-1b</text>
+
+  <rect x="528" y="422" width="114" height="58" rx="6" fill="#1a2233" stroke="#34d399" stroke-width="1"/>
+  <text x="585" y="442" text-anchor="middle" fill="#34d399" font-size="10">📦 EC2</text>
+  <text x="585" y="456" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="bold">app-server-1b-1</text>
+  <text x="585" y="468" text-anchor="middle" fill="#475569" font-size="8">t3.micro · Node.js</text>
+
+  <rect x="656" y="422" width="114" height="58" rx="6" fill="#1a2233" stroke="#34d399" stroke-width="1"/>
+  <text x="713" y="442" text-anchor="middle" fill="#34d399" font-size="10">📦 EC2</text>
+  <text x="713" y="456" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="bold">app-server-1b-2</text>
+  <text x="713" y="468" text-anchor="middle" fill="#475569" font-size="8">t3.micro · Node.js</text>
+
+  <rect x="784" y="422" width="114" height="58" rx="6" fill="#1a2233" stroke="#34d399" stroke-width="1"/>
+  <text x="841" y="442" text-anchor="middle" fill="#34d399" font-size="10">📦 EC2</text>
+  <text x="841" y="456" text-anchor="middle" fill="#e2e8f0" font-size="9" font-weight="bold">app-server-1b-3</text>
+  <text x="841" y="468" text-anchor="middle" fill="#475569" font-size="8">t3.micro · Node.js</text>
+
+  <!-- Arrows: App → Data -->
+  <line x1="239" y1="518" x2="239" y2="558" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-yellow)"/>
+  <line x1="713" y1="518" x2="713" y2="558" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-yellow)"/>
+  <text x="239" y="540" text-anchor="middle" fill="#fbbf24" font-size="9">3306/5432</text>
+  <text x="713" y="540" text-anchor="middle" fill="#fbbf24" font-size="9">3306/5432</text>
+
+  <!-- ── TIER 3: DATA ── -->
+  <rect x="20" y="556" width="920" height="120" rx="10" fill="#111827" stroke="#4d3a1e" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="36" y="576" fill="#fbbf24" font-size="11" font-weight="bold">TIER 3 — DATA</text>
+  <text x="36" y="591" fill="#475569" font-size="10">data-subnet-1a (10.0.21.0/24) · eu-central-1a  |  data-subnet-1b (10.0.22.0/24) · eu-central-1b</text>
+
+  <rect x="130" y="598" width="202" height="62" rx="8" fill="#1a2233" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="231" y="619" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">🗄  Data Server 1a</text>
+  <text x="231" y="635" text-anchor="middle" fill="#e2e8f0" font-size="11">10.0.21.10</text>
+  <text x="231" y="651" text-anchor="middle" fill="#64748b" font-size="10">MySQL :3306 · Postgres :5432</text>
+
+  <rect x="618" y="598" width="202" height="62" rx="8" fill="#1a2233" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="719" y="619" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="bold">🗄  Data Server 1b</text>
+  <text x="719" y="635" text-anchor="middle" fill="#e2e8f0" font-size="11">10.0.22.10</text>
+  <text x="719" y="651" text-anchor="middle" fill="#64748b" font-size="10">MySQL :3306 · Postgres :5432</text>
+
+  <!-- Legend -->
+  <text x="480" y="696" text-anchor="middle" fill="#475569" font-size="10">SG chain: alb-sg (80/443 from internet) → web-servers-sg (80 from alb-sg) → data-tier-sg (3306/5432 from web-servers-sg)</text>
+  <text x="480" y="712" text-anchor="middle" fill="#475569" font-size="10">VPC Flow Logs active · CloudWatch Dashboard + 5 Alarms · 2 × NAT Gateway (Multi-AZ HA) · Auto Scaling Group (min=2 max=6)</text>
+  <text x="480" y="728" text-anchor="middle" fill="#38bdf8" font-size="10">project.ironhack-bootcamp-ericborba.work.gd</text>
+
+  <!-- Arrow markers -->
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrow-yellow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+</svg>

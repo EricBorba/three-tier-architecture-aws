@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 784" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="960" height="784" fill="#0f1117"/>
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="bold">Network Diagram — bootcamp-vpc</text>
+  <text x="480" y="54" text-anchor="middle" fill="#64748b" font-size="12">VPC: 10.0.0.0/16 · eu-central-1</text>
+
+  <!-- VPC border -->
+  <rect x="20" y="68" width="920" height="672" rx="12" fill="none" stroke="#1e2d45" stroke-width="2" stroke-dasharray="8,4"/>
+  <text x="36" y="90" fill="#38bdf8" font-size="12" font-weight="bold">bootcamp-vpc</text>
+  <text x="36" y="106" fill="#475569" font-size="10">10.0.0.0/16</text>
+
+  <!-- ── AZ: eu-central-1a ── -->
+  <rect x="36" y="116" width="420" height="594" rx="10" fill="#111827" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="246" y="140" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">eu-central-1a</text>
+
+  <!-- public-subnet-1a -->
+  <rect x="52" y="152" width="388" height="196" rx="8" fill="#0f1117" stroke="#34d399" stroke-width="1.5"/>
+  <text x="246" y="172" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">public-subnet-1a</text>
+  <text x="246" y="188" text-anchor="middle" fill="#94a3b8" font-size="10">10.0.1.0/24 · subnet-0ca407a4b0bb5a224 · Tier=presentation</text>
+  <!-- ALB node -->
+  <rect x="68" y="198" width="160" height="58" rx="6" fill="#1a2233" stroke="#38bdf8" stroke-width="1"/>
+  <text x="148" y="220" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="bold">ALB (AZ-a node)</text>
+  <text x="148" y="236" text-anchor="middle" fill="#94a3b8" font-size="9">web-alb</text>
+  <text x="148" y="250" text-anchor="middle" fill="#475569" font-size="9">Assigned from 10.0.1.0/24</text>
+  <!-- NAT Gateway -->
+  <rect x="252" y="198" width="172" height="58" rx="6" fill="#1a2233" stroke="#fbbf24" stroke-width="1"/>
+  <text x="338" y="220" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">NAT Gateway (AZ-a)</text>
+  <text x="338" y="236" text-anchor="middle" fill="#94a3b8" font-size="9">bootcamp-nat-gw</text>
+  <text x="338" y="250" text-anchor="middle" fill="#475569" font-size="9">EIP: 52.29.153.36 · 10.0.1.123</text>
+  <!-- Bastion Host -->
+  <rect x="68" y="270" width="356" height="58" rx="6" fill="#1a2233" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="246" y="292" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="bold">🔐  Bastion Host (connectivity-test-sg)</text>
+  <text x="246" y="308" text-anchor="middle" fill="#94a3b8" font-size="9">public-subnet-1a · SSH jump host · port 22 from authorized IPs only</text>
+  <text x="246" y="322" text-anchor="middle" fill="#475569" font-size="9">Used for: SSH into app-tier instances via jump (-J) · no direct internet SSH to app/data</text>
+
+  <!-- private-subnet-1a -->
+  <rect x="52" y="366" width="388" height="120" rx="8" fill="#0f1117" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="246" y="386" text-anchor="middle" fill="#818cf8" font-size="11" font-weight="bold">private-subnet-1a — App Tier (ASG)</text>
+  <text x="246" y="402" text-anchor="middle" fill="#94a3b8" font-size="10">10.0.11.0/24 · subnet-0747638db7ecc4825 · Tier=app</text>
+  <rect x="68" y="412" width="100" height="56" rx="6" fill="#1a2233" stroke="#818cf8" stroke-width="1"/>
+  <text x="118" y="434" text-anchor="middle" fill="#818cf8" font-size="9" font-weight="bold">app-server-1a-1</text>
+  <text x="118" y="448" text-anchor="middle" fill="#64748b" font-size="8">t3.micro · 10.0.11.x</text>
+  <text x="118" y="462" text-anchor="middle" fill="#475569" font-size="8">Node.js :80</text>
+  <rect x="185" y="412" width="100" height="56" rx="6" fill="#1a2233" stroke="#818cf8" stroke-width="1"/>
+  <text x="235" y="434" text-anchor="middle" fill="#818cf8" font-size="9" font-weight="bold">app-server-1a-2</text>
+  <text x="235" y="448" text-anchor="middle" fill="#64748b" font-size="8">t3.micro · 10.0.11.x</text>
+  <text x="235" y="462" text-anchor="middle" fill="#475569" font-size="8">Node.js :80</text>
+  <rect x="302" y="412" width="100" height="56" rx="6" fill="#1a2233" stroke="#818cf8" stroke-width="1"/>
+  <text x="352" y="434" text-anchor="middle" fill="#818cf8" font-size="9" font-weight="bold">app-server-1a-3</text>
+  <text x="352" y="448" text-anchor="middle" fill="#64748b" font-size="8">t3.micro · 10.0.11.x</text>
+  <text x="352" y="462" text-anchor="middle" fill="#475569" font-size="8">Node.js :80</text>
+
+  <!-- data-subnet-1a -->
+  <rect x="52" y="504" width="388" height="188" rx="8" fill="#0f1117" stroke="#f87171" stroke-width="1.5"/>
+  <text x="246" y="524" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">data-subnet-1a — Data Tier</text>
+  <text x="246" y="540" text-anchor="middle" fill="#94a3b8" font-size="10">10.0.21.0/24 · subnet-023f07fc8b49a41da · Tier=data</text>
+  <rect x="130" y="550" width="232" height="120" rx="6" fill="#1a2233" stroke="#f87171" stroke-width="1"/>
+  <text x="246" y="574" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">🗄  Data Server 1a</text>
+  <text x="246" y="592" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="bold">10.0.21.10</text>
+  <text x="246" y="610" text-anchor="middle" fill="#94a3b8" font-size="10">MySQL  :3306  ● ONLINE</text>
+  <text x="246" y="628" text-anchor="middle" fill="#94a3b8" font-size="10">Postgres  :5432  ● ONLINE</text>
+  <text x="246" y="646" text-anchor="middle" fill="#475569" font-size="9">EC2 · data-tier-sg · deny all egress</text>
+
+
+  <!-- ── AZ: eu-central-1b ── -->
+  <rect x="504" y="116" width="420" height="594" rx="10" fill="#111827" stroke="#1e3a5f" stroke-width="1.5" stroke-dasharray="5,3"/>
+  <text x="714" y="140" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="bold">eu-central-1b</text>
+
+  <!-- public-subnet-1b -->
+  <rect x="520" y="152" width="388" height="196" rx="8" fill="#0f1117" stroke="#34d399" stroke-width="1.5"/>
+  <text x="714" y="172" text-anchor="middle" fill="#34d399" font-size="11" font-weight="bold">public-subnet-1b</text>
+  <text x="714" y="188" text-anchor="middle" fill="#94a3b8" font-size="10">10.0.2.0/24 · subnet-0c3b098bdd986a620 · Tier=presentation</text>
+  <rect x="536" y="198" width="160" height="58" rx="6" fill="#1a2233" stroke="#38bdf8" stroke-width="1"/>
+  <text x="616" y="220" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="bold">ALB (AZ-b node)</text>
+  <text x="616" y="236" text-anchor="middle" fill="#94a3b8" font-size="9">web-alb</text>
+  <text x="616" y="250" text-anchor="middle" fill="#475569" font-size="9">Assigned from 10.0.2.0/24</text>
+  <rect x="720" y="198" width="172" height="58" rx="6" fill="#1a2233" stroke="#fbbf24" stroke-width="1"/>
+  <text x="806" y="220" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="bold">NAT Gateway (AZ-b)</text>
+  <text x="806" y="236" text-anchor="middle" fill="#94a3b8" font-size="9">bootcamp-nat-gw-02</text>
+  <text x="806" y="250" text-anchor="middle" fill="#475569" font-size="9">EIP: 3.72.213.90 · 10.0.2.197</text>
+  <!-- No bastion in AZ-b note -->
+  <rect x="536" y="270" width="356" height="58" rx="6" fill="#1a2233" stroke="#1e2d45" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="714" y="295" text-anchor="middle" fill="#475569" font-size="10">No bastion in this AZ</text>
+  <text x="714" y="311" text-anchor="middle" fill="#475569" font-size="9">SSH access via bastion in public-subnet-1a using ssh -J</text>
+
+  <!-- private-subnet-1b -->
+  <rect x="520" y="366" width="388" height="120" rx="8" fill="#0f1117" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="714" y="386" text-anchor="middle" fill="#818cf8" font-size="11" font-weight="bold">private-subnet-1b — App Tier (ASG)</text>
+  <text x="714" y="402" text-anchor="middle" fill="#94a3b8" font-size="10">10.0.12.0/24 · subnet-0e344b9e17c55feb9 · Tier=app</text>
+  <rect x="536" y="412" width="100" height="56" rx="6" fill="#1a2233" stroke="#818cf8" stroke-width="1"/>
+  <text x="586" y="434" text-anchor="middle" fill="#818cf8" font-size="9" font-weight="bold">app-server-1b-1</text>
+  <text x="586" y="448" text-anchor="middle" fill="#64748b" font-size="8">t3.micro · 10.0.12.x</text>
+  <text x="586" y="462" text-anchor="middle" fill="#475569" font-size="8">Node.js :80</text>
+  <rect x="653" y="412" width="100" height="56" rx="6" fill="#1a2233" stroke="#818cf8" stroke-width="1"/>
+  <text x="703" y="434" text-anchor="middle" fill="#818cf8" font-size="9" font-weight="bold">app-server-1b-2</text>
+  <text x="703" y="448" text-anchor="middle" fill="#64748b" font-size="8">t3.micro · 10.0.12.x</text>
+  <text x="703" y="462" text-anchor="middle" fill="#475569" font-size="8">Node.js :80</text>
+  <rect x="770" y="412" width="100" height="56" rx="6" fill="#1a2233" stroke="#818cf8" stroke-width="1"/>
+  <text x="820" y="434" text-anchor="middle" fill="#818cf8" font-size="9" font-weight="bold">app-server-1b-3</text>
+  <text x="820" y="448" text-anchor="middle" fill="#64748b" font-size="8">t3.micro · 10.0.12.x</text>
+  <text x="820" y="462" text-anchor="middle" fill="#475569" font-size="8">Node.js :80</text>
+
+  <!-- data-subnet-1b -->
+  <rect x="520" y="504" width="388" height="188" rx="8" fill="#0f1117" stroke="#f87171" stroke-width="1.5"/>
+  <text x="714" y="524" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">data-subnet-1b — Data Tier</text>
+  <text x="714" y="540" text-anchor="middle" fill="#94a3b8" font-size="10">10.0.22.0/24 · subnet-0dcb53e5d595b7758 · Tier=data</text>
+  <rect x="598" y="550" width="232" height="120" rx="6" fill="#1a2233" stroke="#f87171" stroke-width="1"/>
+  <text x="714" y="574" text-anchor="middle" fill="#f87171" font-size="11" font-weight="bold">🗄  Data Server 1b</text>
+  <text x="714" y="592" text-anchor="middle" fill="#e2e8f0" font-size="12" font-weight="bold">10.0.22.10</text>
+  <text x="714" y="610" text-anchor="middle" fill="#94a3b8" font-size="10">MySQL  :3306  ● ONLINE</text>
+  <text x="714" y="628" text-anchor="middle" fill="#94a3b8" font-size="10">Postgres  :5432  ● ONLINE</text>
+  <text x="714" y="646" text-anchor="middle" fill="#475569" font-size="9">EC2 · data-tier-sg · deny all egress</text>
+
+  <!-- Route Tables — VPC-level summary (3 tables, spanning full width) -->
+  <text x="480" y="722" text-anchor="middle" fill="#475569" font-size="9" font-weight="bold">ROUTE TABLES (VPC-level — not AZ-specific)</text>
+  <!-- public-rt -->
+  <rect x="20" y="728" width="296" height="42" rx="6" fill="#1a2233" stroke="#34d399" stroke-width="1"/>
+  <text x="168" y="744" text-anchor="middle" fill="#34d399" font-size="9" font-weight="bold">public-rt</text>
+  <text x="168" y="758" text-anchor="middle" fill="#94a3b8" font-size="8">0.0.0.0/0 → bootcamp-igw</text>
+  <text x="168" y="768" text-anchor="middle" fill="#475569" font-size="8">Subnets: public-subnet-1a · public-subnet-1b</text>
+  <!-- private-rt -->
+  <rect x="332" y="728" width="296" height="42" rx="6" fill="#1a2233" stroke="#fbbf24" stroke-width="1"/>
+  <text x="480" y="744" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">private-rt</text>
+  <text x="480" y="758" text-anchor="middle" fill="#94a3b8" font-size="8">0.0.0.0/0 → bootcamp-nat-gw (AZ-a)</text>
+  <text x="480" y="768" text-anchor="middle" fill="#475569" font-size="8">Subnets: private-subnet-1a · data-subnet-1a</text>
+  <!-- private-rt-02 -->
+  <rect x="644" y="728" width="296" height="42" rx="6" fill="#1a2233" stroke="#fbbf24" stroke-width="1"/>
+  <text x="792" y="744" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">private-rt-02</text>
+  <text x="792" y="758" text-anchor="middle" fill="#94a3b8" font-size="8">0.0.0.0/0 → bootcamp-nat-gw-02 (AZ-b)</text>
+  <text x="792" y="768" text-anchor="middle" fill="#475569" font-size="8">Subnets: private-subnet-1b · data-subnet-1b</text>
+</svg>

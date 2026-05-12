@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" font-family="'Segoe UI', Arial, sans-serif">
+  <rect width="960" height="680" fill="#0f1117"/>
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="bold">Traffic Flow Diagram</text>
+  <text x="480" y="54" text-anchor="middle" fill="#64748b" font-size="12">Request path from browser to data layer — and return path</text>
+
+  <!-- Step numbers background -->
+  <!-- Step 1 -->
+  <circle cx="80" cy="120" r="18" fill="#38bdf8" opacity="0.15"/>
+  <text x="80" y="125" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="bold">1</text>
+
+  <!-- Step 2 -->
+  <circle cx="80" cy="226" r="18" fill="#38bdf8" opacity="0.15"/>
+  <text x="80" y="231" text-anchor="middle" fill="#38bdf8" font-size="14" font-weight="bold">2</text>
+
+  <!-- Step 3 -->
+  <circle cx="80" cy="332" r="18" fill="#34d399" opacity="0.15"/>
+  <text x="80" y="337" text-anchor="middle" fill="#34d399" font-size="14" font-weight="bold">3</text>
+
+  <!-- Step 4 -->
+  <circle cx="80" cy="450" r="18" fill="#818cf8" opacity="0.15"/>
+  <text x="80" y="455" text-anchor="middle" fill="#818cf8" font-size="14" font-weight="bold">4</text>
+
+  <!-- Step 5 -->
+  <circle cx="80" cy="560" r="18" fill="#fbbf24" opacity="0.15"/>
+  <text x="80" y="565" text-anchor="middle" fill="#fbbf24" font-size="14" font-weight="bold">5</text>
+
+  <!-- Vertical timeline line -->
+  <line x1="80" y1="138" x2="80" y2="208" stroke="#1e2d45" stroke-width="2"/>
+  <line x1="80" y1="244" x2="80" y2="314" stroke="#1e2d45" stroke-width="2"/>
+  <line x1="80" y1="350" x2="80" y2="432" stroke="#1e2d45" stroke-width="2"/>
+  <line x1="80" y1="468" x2="80" y2="542" stroke="#1e2d45" stroke-width="2"/>
+
+  <!-- ── STEP 1: Browser → ALB ── -->
+  <rect x="110" y="94" width="820" height="52" rx="8" fill="#1a2233" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="130" y="117" fill="#38bdf8" font-size="12" font-weight="bold">Browser sends HTTP GET to ALB DNS name</text>
+  <text x="130" y="135" fill="#94a3b8" font-size="11">http://web-alb-1083040517.eu-central-1.elb.amazonaws.com/   or   http://project.ironhack-bootcamp-ericborba.work.gd/</text>
+
+  <!-- Arrow box right -->
+  <rect x="780" y="100" width="140" height="40" rx="4" fill="#0f1117" stroke="#1e2d45" stroke-width="1"/>
+  <text x="850" y="118" text-anchor="middle" fill="#64748b" font-size="9">Protocol: HTTP</text>
+  <text x="850" y="132" text-anchor="middle" fill="#64748b" font-size="9">Port: 80 · TCP</text>
+
+  <!-- ── STEP 2: ALB routes to target ── -->
+  <rect x="110" y="200" width="820" height="52" rx="8" fill="#1a2233" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="130" y="223" fill="#38bdf8" font-size="12" font-weight="bold">ALB selects a healthy target via round-robin</text>
+  <text x="130" y="241" fill="#94a3b8" font-size="11">web-alb checks web-servers-tg · all 6 instances healthy · forwards request to one instance on port 80</text>
+
+  <!-- ALB health mini diagram -->
+  <rect x="720" y="206" width="200" height="40" rx="4" fill="#0f1117" stroke="#1e2d45" stroke-width="1"/>
+  <text x="730" y="222" fill="#34d399" font-size="9">● 6/6 targets healthy</text>
+  <text x="730" y="234" fill="#64748b" font-size="9">Health: GET /health → 200</text>
+  <text x="730" y="246" fill="#64748b" font-size="9">Interval: 10s · Threshold: 2</text>
+
+  <!-- ── STEP 3: App instance handles request ── -->
+  <rect x="110" y="306" width="820" height="112" rx="8" fill="#1a2233" stroke="#34d399" stroke-width="1.5"/>
+  <text x="130" y="328" fill="#34d399" font-size="12" font-weight="bold">Node.js app handles the HTTP request</text>
+
+  <!-- Sub-steps inside box -->
+  <rect x="130" y="336" width="370" height="70" rx="6" fill="#111827" stroke="#1e2d45" stroke-width="1"/>
+  <text x="150" y="354" fill="#94a3b8" font-size="10" font-weight="bold">3a. Instance reads its own metadata (IMDSv2):</text>
+  <text x="150" y="370" fill="#475569" font-size="10">→ GET http://169.254.169.254/latest/api/token  (PUT first)</text>
+  <text x="150" y="384" fill="#475569" font-size="10">→ GET meta-data/instance-id  →  i-0364ba8c50d0d156e</text>
+  <text x="150" y="398" fill="#475569" font-size="10">→ GET meta-data/placement/availability-zone  →  eu-central-1b</text>
+
+  <rect x="520" y="336" width="390" height="70" rx="6" fill="#111827" stroke="#1e2d45" stroke-width="1"/>
+  <text x="540" y="354" fill="#94a3b8" font-size="10" font-weight="bold">3b. TCP port probes to data tier:</text>
+  <text x="540" y="370" fill="#475569" font-size="10">→ TCP connect 10.0.21.10:3306  →  ONLINE 1ms</text>
+  <text x="540" y="384" fill="#475569" font-size="10">→ TCP connect 10.0.21.10:5432  →  ONLINE 1ms</text>
+  <text x="540" y="398" fill="#475569" font-size="10">→ TCP connect 10.0.22.10:3306  →  ONLINE 1ms</text>
+
+  <!-- ── STEP 4: Data probe (TCP) ── -->
+  <rect x="110" y="432" width="820" height="96" rx="8" fill="#1a2233" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="130" y="454" fill="#818cf8" font-size="12" font-weight="bold">TCP probe reaches data tier through security group chain</text>
+  <text x="130" y="472" fill="#94a3b8" font-size="11">web-servers-sg has outbound allow to data-tier-sg on 3306/5432</text>
+  <text x="130" y="490" fill="#94a3b8" font-size="11">data-tier-sg has inbound allow from web-servers-sg on 3306/5432</text>
+  <text x="130" y="508" fill="#475569" font-size="10">Data servers at 10.0.21.10 and 10.0.22.10 respond to TCP handshake. No SQL query is made — port reachability only.</text>
+  <text x="130" y="522" fill="#475569" font-size="10">Data server egress: ALL DENIED — cannot initiate outbound connections.</text>
+
+  <!-- ── STEP 5: Response back to browser ── -->
+  <rect x="110" y="542" width="820" height="96" rx="8" fill="#1a2233" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="130" y="564" fill="#fbbf24" font-size="12" font-weight="bold">HTML response rendered and returned to browser</text>
+
+  <rect x="130" y="576" width="350" height="52" rx="6" fill="#111827" stroke="#1e2d45" stroke-width="1"/>
+  <text x="150" y="592" fill="#94a3b8" font-size="10" font-weight="bold">Dashboard page (/) — HTML response:</text>
+  <text x="150" y="607" fill="#475569" font-size="10">Instance ID: i-0364ba8c50d0d156e</text>
+  <text x="150" y="621" fill="#475569" font-size="10">AZ: eu-central-1b · Type: t3.micro</text>
+
+  <rect x="498" y="576" width="412" height="52" rx="6" fill="#111827" stroke="#1e2d45" stroke-width="1"/>
+  <text x="518" y="592" fill="#94a3b8" font-size="10" font-weight="bold">Health endpoint (/health) — JSON response:</text>
+  <text x="518" y="607" fill="#475569" font-size="10">{"status":"healthy","instance":"i-0364ba8c50d0d156e",</text>
+  <text x="518" y="621" fill="#475569" font-size="10">"az":"eu-central-1b","timestamp":"2026-05-08T..."}</text>
+
+  <!-- Return arrow up the side -->
+  <path d="M 940 638 L 940 96" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#ar-blue)"/>
+  <text x="952" y="375" fill="#38bdf8" font-size="10" writing-mode="tb" transform="rotate(180,952,370)">HTTP 200 Response</text>
+
+  <!-- VPC Flow log note -->
+  <rect x="110" y="648" width="820" height="22" rx="4" fill="#111827" stroke="#1e2d45" stroke-width="1"/>
+  <text x="480" y="663" text-anchor="middle" fill="#475569" font-size="10">📋 All traffic above is captured by VPC Flow Logs (fl-0a2409ac85cedf3c5) → CloudWatch /ec2/apache/logs</text>
+
+  <defs>
+    <marker id="ar-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+</svg>

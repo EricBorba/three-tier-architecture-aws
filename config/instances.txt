@@ -1,0 +1,126 @@
+========================================================
+EC2 INSTANCE DETAILS — bootcamp-vpc
+========================================================
+Generated: 2026-05-08
+Region: eu-central-1
+VPC: vpc-0bf2cbef40f848612 (bootcamp-vpc)
+
+========================================================
+APPLICATION TIER — 6 instances
+========================================================
+All application instances:
+  Instance Type:  t3.micro (2 vCPU, 1 GB RAM)
+  AMI:            ami-05ca2ce137ab415f1 (Amazon Linux 2, eu-central-1)
+  Key Pair:       my-third-key
+  Public IP:      None (private subnet, no public IP assigned)
+  IMDSv2:         Enforced (HttpTokens: required, HopLimit: 2)
+  Security Groups: web-servers-sg (sg-0723cd21f990c0c13)
+                   private-test-sg (sg-0a6aab40034368760)
+  Application:    Node.js HTTP server on port 80
+  Service:        systemd (app.service, Restart=always)
+  Target Group:   web-servers-tg (all Healthy)
+
+--------------------------------------------------------
+eu-central-1a instances (private-subnet-1a, 10.0.11.0/24)
+--------------------------------------------------------
+Instance ID:    i-0b3266258c1b520f6
+Name:           app-server-1a-1
+State:          running
+AZ:             eu-central-1a (euc1-az2)
+Subnet:         subnet-0747638db7ecc4825 (private-subnet-1a)
+Private IP:     10.0.11.x
+ALB Status:     Healthy
+
+Instance ID:    i-0fc60601b4e250e8
+Name:           app-server-1a-2
+State:          running
+AZ:             eu-central-1a (euc1-az2)
+Subnet:         subnet-0747638db7ecc4825 (private-subnet-1a)
+Private IP:     10.0.11.x
+ALB Status:     Healthy
+
+Instance ID:    i-0c1afb0b626206306
+Name:           app-server-1a-3
+State:          running
+AZ:             eu-central-1a (euc1-az2)
+Subnet:         subnet-0747638db7ecc4825 (private-subnet-1a)
+Private IP:     10.0.11.x
+ALB Status:     Healthy
+
+--------------------------------------------------------
+eu-central-1b instances (private-subnet-1b, 10.0.12.0/24)
+--------------------------------------------------------
+Instance ID:    i-01846c7e7315bce0d
+Name:           app-server-1b-1
+State:          running
+AZ:             eu-central-1b (euc1-az3)
+Subnet:         subnet-0e344b9e17c55feb9 (private-subnet-1b)
+Private IP:     10.0.12.x
+ALB Status:     Healthy
+
+Instance ID:    i-0ed658f0df3dece63
+Name:           app-server-1b-2
+State:          running
+AZ:             eu-central-1b (euc1-az3)
+Subnet:         subnet-0e344b9e17c55feb9 (private-subnet-1b)
+Private IP:     10.0.12.x
+ALB Status:     Healthy
+
+Instance ID:    i-03646a08c50d0d156e
+Name:           app-server-1b-3
+State:          running
+AZ:             eu-central-1b (euc1-az3)
+Subnet:         subnet-0e344b9e17c55feb9 (private-subnet-1b)
+Private IP:     10.0.12.x
+ALB Status:     Healthy
+
+========================================================
+DATA TIER — 2 instances
+========================================================
+All data instances:
+  Instance Type:  t3.micro
+  Public IP:      None
+  Security Group: data-tier-sg (sg-035a61db6c3c2bc69)
+  Role:           Database simulation (listens on 3306 and 5432)
+  Egress:         All denied (no outbound internet access)
+
+--------------------------------------------------------
+eu-central-1a (data-subnet-1a, 10.0.21.0/24)
+--------------------------------------------------------
+Name:           data-server-1a
+Private IP:     10.0.21.10 (statically assigned)
+AZ:             eu-central-1a
+Subnet:         subnet-023f07fc8b49a41da (data-subnet-1a)
+Listening:      TCP 3306 (MySQL), TCP 5432 (PostgreSQL)
+Status:         ONLINE (1ms RTT from app tier)
+
+--------------------------------------------------------
+eu-central-1b (data-subnet-1b, 10.0.22.0/24)
+--------------------------------------------------------
+Name:           data-server-1b
+Private IP:     10.0.22.10 (statically assigned)
+AZ:             eu-central-1b
+Subnet:         subnet-0dcb53e5d595b7758 (data-subnet-1b)
+Listening:      TCP 3306 (MySQL), TCP 5432 (PostgreSQL)
+Status:         ONLINE (1ms RTT from app tier)
+
+========================================================
+APPLICATION ENVIRONMENT VARIABLES (per app instance)
+========================================================
+Set in /etc/systemd/system/app.service [Service] section:
+
+  NODE_ENV=production
+  DB_HOST_1=10.0.21.10     (data-server-1a, eu-central-1a)
+  DB_HOST_2=10.0.22.10     (data-server-1b, eu-central-1b)
+
+DB_PORTS probed: 3306 (MySQL), 5432 (PostgreSQL)
+
+========================================================
+STOPPED / LEGACY INSTANCES (not in active use)
+========================================================
+Instance ID:    i-083e43058e4a65809
+Name:           web-server-1a-2
+State:          stopped (User initiated shutdown)
+Subnet:         subnet-0747638db7ecc4825 (private-subnet-1a)
+Note:           Earlier generation instance, superseded by app-server-* naming.
+                Not registered in web-servers-tg.

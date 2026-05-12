@@ -1,0 +1,15 @@
+{
+  "name": "bootcamp-app-tier",
+  "version": "1.0.0",
+  "description": "3-tier architecture demo — Node.js app tier dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": ["aws", "ec2", "3-tier", "dashboard"],
+  "author": "Eric Borba",
+  "license": "MIT"
+}

@@ -1,0 +1,93 @@
+========================================================
+LOAD BALANCER CONFIGURATION — web-alb
+========================================================
+Generated: 2026-05-08
+Region: eu-central-1
+
+--------------------------------------------------------
+APPLICATION LOAD BALANCER
+--------------------------------------------------------
+Name:              web-alb
+ARN:               arn:aws:elasticloadbalancing:eu-central-1:871939031886:loadbalancer/app/web-alb/2720dcda6d5afa9d
+DNS Name:          web-alb-1083040517.eu-central-1.elb.amazonaws.com
+Custom Domain:     project.ironhack-bootcamp-ericborba.work.gd
+Hosted Zone ID:    Z215JYRZR1TBD5
+Type:              application
+Scheme:            internet-facing
+IP Address Type:   ipv4
+State:             active
+VPC:               vpc-0bf2cbef40f848612 (bootcamp-vpc)
+Security Groups:   sg-096196bf5b5532a62 (alb-sg)
+Created:           2026-05-06T07:20:17.996Z
+
+Availability Zones & Subnets:
+  eu-central-1a  →  subnet-0ca407a4b0bb5a224 (public-subnet-1a, 10.0.1.0/24)
+  eu-central-1b  →  subnet-0c3b098bdd986a620 (public-subnet-1b, 10.0.2.0/24)
+
+--------------------------------------------------------
+LISTENER
+--------------------------------------------------------
+Protocol:          HTTP
+Port:              80
+Default Action:    Forward → web-servers-tg
+
+Note: HTTPS listener (port 443) not configured.
+      See IMPROVEMENTS.md §1 for ACM/TLS implementation plan.
+
+--------------------------------------------------------
+TARGET GROUP
+--------------------------------------------------------
+Name:              web-servers-tg
+ARN:               arn:aws:elasticloadbalancing:eu-central-1:871939031886:targetgroup/web-servers-tg/7f070e6f5c387b4b
+Protocol:          HTTP
+Port:              80
+Target Type:       instance
+VPC:               vpc-0bf2cbef40f848612 (bootcamp-vpc)
+Protocol Version:  HTTP1
+IP Address Type:   ipv4
+
+Health Check Configuration:
+  Protocol:            HTTP
+  Path:                /health
+  Port:                traffic-port (80)
+  Enabled:             true
+  Interval:            10 seconds
+  Timeout:             5 seconds
+  Healthy Threshold:   2 consecutive checks
+  Unhealthy Threshold: 2 consecutive checks
+  Expected HTTP Code:  200
+
+Health Check Endpoint Response:
+  {
+    "status": "healthy",
+    "instance": "<INSTANCE_ID>",
+    "az": "<AZ>",
+    "timestamp": "<ISO_8601>"
+  }
+
+Load Balancing Algorithm: round-robin (default)
+
+--------------------------------------------------------
+REGISTERED TARGETS (6 total — all Healthy)
+--------------------------------------------------------
+Instance ID           Name               AZ              Port   Status
+--------------------  -----------------  --------------  -----  -------
+i-0b3266258c1b520f6   app-server-1a-1    eu-central-1a   80     Healthy
+i-0fc60601b4e250e8    app-server-1a-2    eu-central-1a   80     Healthy
+i-0c1afb0b626206306   app-server-1a-3    eu-central-1a   80     Healthy
+i-01846c7e7315bce0d   app-server-1b-1    eu-central-1b   80     Healthy
+i-0ed658f0df3dece63   app-server-1b-2    eu-central-1b   80     Healthy
+i-03646a08c50d0d156e  app-server-1b-3    eu-central-1b   80     Healthy
+
+Unhealthy Host Count AZ-a: 0
+Unhealthy Host Count AZ-b: 0
+
+--------------------------------------------------------
+HIGH AVAILABILITY
+--------------------------------------------------------
+The ALB spans both eu-central-1a and eu-central-1b.
+In the event of a full AZ failure:
+  - ALB stops sending traffic to targets in the failed AZ
+  - All 3 remaining instances in the healthy AZ absorb the traffic
+  - No manual intervention required
+  - Health checks detect individual instance failures within ~20 seconds

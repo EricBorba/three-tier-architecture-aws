@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>3-Tier Cloud Architecture — Project 1</title>
+<style>
+/* ── Reset & Base ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #0b0f19;
+  --surface: #111827;
+  --surface2:#1a2233;
+  --border:  #1e2d45;
+  --text:    #e2e8f0;
+  --muted:   #64748b;
+  --accent:  #38bdf8;
+  --accent2: #818cf8;
+  --green:   #34d399;
+  --yellow:  #fbbf24;
+  --red:     #f87171;
+  --mono:    'Courier New', monospace;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  scroll-behavior: smooth;
+}
+
+/* ── Slide layout ─────────────────────────────────────────────────── */
+.slide {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px 80px;
+  border-bottom: 2px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.slide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56,189,248,.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 90% 90%, rgba(129,140,248,.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* Slide number */
+.slide-num {
+  position: absolute;
+  bottom: 24px;
+  right: 36px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Accent bar top */
+.slide-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+/* ── Typography ───────────────────────────────────────────────────── */
+h1 { font-size: 3rem; font-weight: 800; line-height: 1.1; }
+h2 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
+h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 0.4rem; }
+p, li { font-size: 1.05rem; line-height: 1.6; color: var(--text); }
+ul { list-style: none; padding: 0; }
+li::before { content: '→  '; color: var(--accent); font-weight: bold; }
+
+.accent  { color: var(--accent); }
+.accent2 { color: var(--accent2); }
+.green   { color: var(--green); }
+.yellow  { color: var(--yellow); }
+.red     { color: var(--red); }
+.muted   { color: var(--muted); }
+.mono    { font-family: var(--mono); }
+
+.section-label {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--accent);
+  background: rgba(56,189,248,.1);
+  border: 1px solid rgba(56,189,248,.2);
+  border-radius: 4px;
+  padding: .25rem .75rem;
+  margin-bottom: 1.2rem;
+}
+
+/* ── Cards / Boxes ────────────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.4rem 1.6rem;
+}
+.card-grid {
+  display: grid;
+  gap: 1rem;
+}
+.card-grid-2 { grid-template-columns: 1fr 1fr; }
+.card-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.card-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+.stat-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.2rem 1.4rem;
+  text-align: center;
+}
+.stat-card .val { font-size: 2rem; font-weight: 800; font-family: var(--mono); }
+.stat-card .lbl { font-size: 0.75rem; color: var(--muted); margin-top: .3rem; text-transform: uppercase; letter-spacing: .1em; }
+
+/* ── Table ────────────────────────────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th {
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: .6rem 1rem;
+  text-align: left;
+  font-weight: 600;
+}
+td { padding: .6rem 1rem; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+/* ── Tier diagrams ────────────────────────────────────────────────── */
+.tier {
+  border-radius: 10px;
+  padding: 1.2rem 1.6rem;
+  border: 1px solid;
+  margin-bottom: .8rem;
+}
+.tier-pub  { border-color: rgba(52,211,153,.4); background: rgba(52,211,153,.05); }
+.tier-priv { border-color: rgba(129,140,248,.4); background: rgba(129,140,248,.05); }
+.tier-data { border-color: rgba(251,191,36,.4);  background: rgba(251,191,36,.05); }
+
+/* ── Code block ───────────────────────────────────────────────────── */
+pre {
+  background: #060a12;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+  font-family: var(--mono);
+  font-size: .85rem;
+  color: var(--green);
+  overflow-x: auto;
+}
+
+/* ── Badge ────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  padding: .2rem .6rem;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: .75rem;
+  font-weight: 600;
+}
+.badge-green  { background: rgba(52,211,153,.15); color: var(--green); }
+.badge-blue   { background: rgba(56,189,248,.15); color: var(--accent); }
+.badge-yellow { background: rgba(251,191,36,.15); color: var(--yellow); }
+.badge-red    { background: rgba(248,113,113,.15); color: var(--red); }
+
+/* ── Arrow connectors ─────────────────────────────────────────────── */
+.arrow-down {
+  text-align: center;
+  color: var(--muted);
+  font-size: 1.4rem;
+  margin: .3rem 0;
+}
+
+/* ── Print / PDF ──────────────────────────────────────────────────── */
+@media print {
+  .slide { page-break-after: always; min-height: 100vh; }
+  .slide:last-child { page-break-after: avoid; }
+  body { background: #0b0f19 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ── Nav controls ─────────────────────────────────────────────────── */
+#nav {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: .5rem;
+  z-index: 100;
+  background: rgba(17,24,39,.9);
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  padding: .4rem .8rem;
+  backdrop-filter: blur(8px);
+}
+#nav button {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: .3rem .7rem;
+  border-radius: 20px;
+  font-size: .85rem;
+  transition: all .15s;
+}
+#nav button:hover { background: var(--surface2); color: var(--text); }
+#nav span { color: var(--muted); font-size: .8rem; padding: .3rem .3rem; font-family: var(--mono); }
+
+@media print { #nav { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 1 — TITLE
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s1">
+  <div class="slide-bar"></div>
+
+  <div style="max-width:800px">
+    <div class="section-label">Ironhack Cloud Engineering · Project 1</div>
+    <h1 style="margin-bottom:1rem">
+      3-Tier Cloud<br><span class="accent">Architecture</span><br>on AWS
+    </h1>
+    <p class="muted" style="font-size:1.1rem; margin-bottom:2.5rem">
+      Design · Build · Deploy · Document
+    </p>
+
+    <div class="card-grid card-grid-4" style="max-width:680px">
+      <div class="stat-card">
+        <div class="val accent">6</div>
+        <div class="lbl">EC2 Instances</div>
+      </div>
+      <div class="stat-card">
+        <div class="val green">2</div>
+        <div class="lbl">Avail. Zones</div>
+      </div>
+      <div class="stat-card">
+        <div class="val accent2">3</div>
+        <div class="lbl">Network Tiers</div>
+      </div>
+      <div class="stat-card">
+        <div class="val yellow">0</div>
+        <div class="lbl">Unhealthy Hosts</div>
+      </div>
+    </div>
+
+    <div style="margin-top:2.5rem; display:flex; gap:1rem; align-items:center; flex-wrap:wrap">
+      <span class="badge badge-blue mono">eu-central-1 · Frankfurt</span>
+      <span class="badge badge-green mono">project.ironhack-bootcamp-ericborba.work.gd</span>
+      <span class="badge badge-yellow mono">~$185/month</span>
+    </div>
+
+    <p style="margin-top:2rem; color:var(--muted); font-size:.95rem">
+      Eric Borba &nbsp;·&nbsp; May 2026
+    </p>
+  </div>
+  <div class="slide-num">1 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 2 — ARCHITECTURE OVERVIEW
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s2">
+  <div class="slide-bar"></div>
+  <div class="section-label">Architecture Overview</div>
+  <h2>The Big Picture</h2>
+  <p class="muted" style="margin-bottom:1.2rem">bootcamp-vpc · 10.0.0.0/16 · eu-central-1</p>
+
+  <div style="max-width:1100px; width:100%">
+    <img src="../architecture/architecture-diagram.svg" alt="Architecture Diagram" style="width:100%; border-radius:10px; border:1px solid var(--border)"/>
+  </div>
+  <div class="slide-num">2 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 3 — NETWORK VIEW
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s2b">
+  <div class="slide-bar"></div>
+  <div class="section-label">Architecture Overview</div>
+  <h2>Network View — <span class="accent">VPC &amp; Subnets</span></h2>
+  <p class="muted" style="margin-bottom:1.2rem">bootcamp-vpc · 10.0.0.0/16 · eu-central-1</p>
+
+  <div style="max-width:1100px; width:100%">
+    <img src="../architecture/network-diagram.svg" alt="Network Diagram" style="width:100%; border-radius:10px; border:1px solid var(--border)"/>
+  </div>
+  <div class="slide-num">3 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 3 — TIER 1: PRESENTATION
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s3">
+  <div class="slide-bar"></div>
+  <div class="section-label">Tier 1</div>
+  <h2><span class="green">Presentation Layer</span> — Application Load Balancer</h2>
+
+  <div class="card-grid card-grid-2" style="margin-top:1.4rem; gap:1.2rem; max-width:900px">
+    <div class="card">
+      <h3 class="accent">ALB Configuration</h3>
+      <table style="margin-top:.8rem">
+        <tr><td class="muted">Name</td><td class="mono">web-alb</td></tr>
+        <tr><td class="muted">Scheme</td><td>internet-facing</td></tr>
+        <tr><td class="muted">Protocol / Port</td><td class="mono">HTTP / 80</td></tr>
+        <tr><td class="muted">IP type</td><td>IPv4</td></tr>
+        <tr><td class="muted">AZs</td><td>eu-central-1a, eu-central-1b</td></tr>
+        <tr><td class="muted">Security Group</td><td class="mono">alb-sg</td></tr>
+        <tr><td class="muted">State</td><td><span class="badge badge-green">Active</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 class="accent">Target Group — Health Check</h3>
+      <table style="margin-top:.8rem">
+        <tr><td class="muted">Name</td><td class="mono">web-servers-tg</td></tr>
+        <tr><td class="muted">Path</td><td class="mono">/health</td></tr>
+        <tr><td class="muted">Interval</td><td>10 seconds</td></tr>
+        <tr><td class="muted">Timeout</td><td>5 seconds</td></tr>
+        <tr><td class="muted">Threshold</td><td>2 / 2 consecutive</td></tr>
+        <tr><td class="muted">Expected code</td><td class="mono">200</td></tr>
+        <tr><td class="muted">Healthy targets</td><td><span class="badge badge-green">6 / 6</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem; max-width:900px">
+    <h3 class="accent">Why these health check settings?</h3>
+    <p style="margin-top:.5rem">
+      <strong>10-second interval × 2 threshold = ~20 second detection.</strong> Fast enough to remove a failed instance before many users notice, but not so aggressive that brief hiccups cause false positives. The ALB waits for 2 consecutive failures before removing a target — a single blip (garbage collection pause, momentary load spike) won't pull it out of rotation.
+    </p>
+  </div>
+  <div class="slide-num">4 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 4 — TIER 2: APPLICATION
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s4">
+  <div class="slide-bar"></div>
+  <div class="section-label">Tier 2</div>
+  <h2><span class="accent2">Application Layer</span> — 6 × EC2 + Node.js + ASG</h2>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-top:1.4rem; max-width:1000px">
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <h3 class="accent2">Instance Configuration</h3>
+        <table style="margin-top:.6rem">
+          <tr><td class="muted">Type</td><td class="mono">t3.micro (2 vCPU · 1 GB)</td></tr>
+          <tr><td class="muted">Launch Template</td><td class="mono">ami-appserver</td></tr>
+          <tr><td class="muted">Auto Scaling</td><td><span class="badge badge-green">asg-appserver-tier</span></td></tr>
+          <tr><td class="muted">ASG capacity</td><td class="mono">min=2 · desired=6 · max=6</td></tr>
+          <tr><td class="muted">Public IP</td><td><span class="badge badge-red">None</span></td></tr>
+          <tr><td class="muted">SSH access</td><td><span class="badge badge-yellow">Via bastion only</span></td></tr>
+          <tr><td class="muted">IMDSv2</td><td><span class="badge badge-green">Enforced</span></td></tr>
+          <tr><td class="muted">Service</td><td class="mono">systemd · Restart=always</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 class="accent2">Distribution</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-top:.7rem">
+          <div style="background:var(--surface2); border-radius:8px; padding:.8rem; text-align:center">
+            <div class="accent2 mono" style="font-size:1.4rem; font-weight:700">3</div>
+            <div class="muted" style="font-size:.8rem">eu-central-1a</div>
+            <div class="muted mono" style="font-size:.75rem">10.0.11.0/24</div>
+          </div>
+          <div style="background:var(--surface2); border-radius:8px; padding:.8rem; text-align:center">
+            <div class="accent2 mono" style="font-size:1.4rem; font-weight:700">3</div>
+            <div class="muted" style="font-size:.8rem">eu-central-1b</div>
+            <div class="muted mono" style="font-size:.75rem">10.0.12.0/24</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="accent2">Node.js Application</h3>
+      <p style="margin:.6rem 0 .4rem; color:var(--muted); font-size:.85rem">What the app does on each request:</p>
+      <ul style="margin-bottom:1rem">
+        <li style="margin-bottom:.4rem">Queries EC2 metadata (IMDSv2) for instance ID, AZ, instance type</li>
+        <li style="margin-bottom:.4rem">TCP-probes data servers on ports 3306 &amp; 5432, measures latency</li>
+        <li>Returns JSON health status at <span class="mono accent">/health</span></li>
+      </ul>
+      <pre>{
+  "status": "healthy",
+  "instance": "i-0364ba8c50d0d156e",
+  "az": "eu-central-1b",
+  "timestamp": "2026-05-08T08:38:59Z"
+}</pre>
+      <p style="margin-top:.8rem; color:var(--muted); font-size:.85rem">
+        No external dependencies · no npm packages · pure Node.js stdlib
+      </p>
+    </div>
+  </div>
+  <div class="slide-num">5 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 5 — TIER 3: DATA
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s5">
+  <div class="slide-bar"></div>
+  <div class="section-label">Tier 3</div>
+  <h2><span class="yellow">Data Layer</span> — Isolated EC2 DB Simulation</h2>
+
+  <div class="card-grid card-grid-2" style="margin-top:1.4rem; max-width:900px; gap:1.2rem">
+    <div class="card">
+      <h3 class="yellow">data-server-1a</h3>
+      <table style="margin-top:.7rem">
+        <tr><td class="muted">Private IP</td><td class="mono accent">10.0.21.10</td></tr>
+        <tr><td class="muted">AZ</td><td>eu-central-1a</td></tr>
+        <tr><td class="muted">Subnet</td><td class="mono" style="font-size:.82rem">data-subnet-1a (10.0.21.0/24)</td></tr>
+        <tr><td class="muted">MySQL :3306</td><td><span class="badge badge-green">ONLINE · 1ms</span></td></tr>
+        <tr><td class="muted">Postgres :5432</td><td><span class="badge badge-green">ONLINE · 1ms</span></td></tr>
+        <tr><td class="muted">Egress</td><td><span class="badge badge-red">All denied</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 class="yellow">data-server-1b</h3>
+      <table style="margin-top:.7rem">
+        <tr><td class="muted">Private IP</td><td class="mono accent">10.0.22.10</td></tr>
+        <tr><td class="muted">AZ</td><td>eu-central-1b</td></tr>
+        <tr><td class="muted">Subnet</td><td class="mono" style="font-size:.82rem">data-subnet-1b (10.0.22.0/24)</td></tr>
+        <tr><td class="muted">MySQL :3306</td><td><span class="badge badge-green">ONLINE · 1ms</span></td></tr>
+        <tr><td class="muted">Postgres :5432</td><td><span class="badge badge-green">ONLINE · 1ms</span></td></tr>
+        <tr><td class="muted">Egress</td><td><span class="badge badge-red">All denied</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem; max-width:900px">
+    <h3 class="yellow">Why EC2 instead of RDS?</h3>
+    <p style="margin-top:.5rem">
+      EC2 simulation keeps the project within budget and achieves the <strong>same network isolation demonstration</strong> — the security group chain (<code class="mono" style="color:var(--accent)">web-servers-sg → data-tier-sg</code>) works identically whether the target is an EC2 or an RDS endpoint.
+      The data tier egress is fully blocked (no outbound rules), proving the principle of least privilege at the network layer.
+      A production migration to <strong>RDS Multi-AZ</strong> is documented in the improvements plan.
+    </p>
+  </div>
+  <div class="slide-num">6 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 6 — SECURITY DESIGN
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s6">
+  <div class="slide-bar"></div>
+  <div class="section-label">Security</div>
+  <h2>Security Design — <span class="accent">Principle of Least Privilege</span></h2>
+
+  <div style="margin-bottom:1.2rem; max-width:1050px">
+    <img src="../architecture/security-groups-diagram.svg" alt="Security Groups Diagram" style="width:100%; border-radius:10px; border:1px solid var(--border); max-height:400px; object-fit:contain; object-position:top"/>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.4rem; max-width:1050px">
+    <div class="card">
+      <h3 class="accent">Why SG IDs, not CIDRs?</h3>
+      <p style="margin-top:.5rem; font-size:.95rem">
+        If the data tier SG allowed <span class="mono">10.0.11.0/24</span>, any EC2 launched in that subnet — intentionally or by accident — could reach the databases. <br><br>
+        By referencing <span class="mono accent2">web-servers-sg</span> by ID, only instances with that exact SG attached can connect, regardless of subnet or IP.
+      </p>
+    </div>
+
+    <div class="card">
+      <h3 class="accent">Defence in Depth</h3>
+      <table style="margin-top:.7rem">
+        <tr>
+          <td class="muted" style="font-size:.85rem">No public IP on app/data tier</td>
+          <td><span class="badge badge-green">✓</span></td>
+        </tr>
+        <tr>
+          <td class="muted" style="font-size:.85rem">SSH via bastion only (not internet-facing)</td>
+          <td><span class="badge badge-green">✓</span></td>
+        </tr>
+        <tr>
+          <td class="muted" style="font-size:.85rem">IMDSv2 enforced (anti-SSRF)</td>
+          <td><span class="badge badge-green">✓</span></td>
+        </tr>
+        <tr>
+          <td class="muted" style="font-size:.85rem">VPC Flow Logs (all traffic)</td>
+          <td><span class="badge badge-green">✓</span></td>
+        </tr>
+        <tr>
+          <td class="muted" style="font-size:.85rem">Data tier: deny all egress</td>
+          <td><span class="badge badge-green">✓</span></td>
+        </tr>
+        <tr>
+          <td class="muted" style="font-size:.85rem">HTTPS / TLS</td>
+          <td><span class="badge badge-yellow">Planned</span></td>
+        </tr>
+        <tr>
+          <td class="muted" style="font-size:.85rem">WAF on ALB</td>
+          <td><span class="badge badge-yellow">Planned</span></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">7 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 7 — HIGH AVAILABILITY
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s7">
+  <div class="slide-bar"></div>
+  <div class="section-label">High Availability</div>
+  <h2>Multi-AZ Design — <span class="green">No Single Point of Failure</span></h2>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.4rem; margin-top:1.4rem; max-width:1050px">
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <h3 class="green">eu-central-1a</h3>
+        <ul style="margin-top:.7rem; font-size:.92rem">
+          <li style="margin-bottom:.3rem">public-subnet-1a (10.0.1.0/24) — ALB node</li>
+          <li style="margin-bottom:.3rem">private-subnet-1a (10.0.11.0/24) — 3 × app EC2</li>
+          <li style="margin-bottom:.3rem">data-subnet-1a (10.0.21.0/24) — data-server-1a</li>
+          <li><span class="yellow">bootcamp-nat-gw</span> — EIP 52.29.153.36</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="green">eu-central-1b</h3>
+        <ul style="margin-top:.7rem; font-size:.92rem">
+          <li style="margin-bottom:.3rem">public-subnet-1b (10.0.2.0/24) — ALB node</li>
+          <li style="margin-bottom:.3rem">private-subnet-1b (10.0.12.0/24) — 3 × app EC2</li>
+          <li style="margin-bottom:.3rem">data-subnet-1b (10.0.22.0/24) — data-server-1b</li>
+          <li><span class="yellow">bootcamp-nat-gw-02</span> — EIP 3.72.213.90</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="align-self:start">
+      <h3 class="green">Failure Scenarios Tested</h3>
+      <table style="margin-top:.8rem">
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Recovery</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Single EC2 fails</td>
+            <td><span class="badge badge-green">ALB + ASG</span></td>
+            <td class="mono">~20s</td>
+          </tr>
+          <tr>
+            <td>Full AZ-a down</td>
+            <td><span class="badge badge-green">ALB + ASG</span></td>
+            <td class="mono">~40s</td>
+          </tr>
+          <tr>
+            <td>NAT GW AZ-a fails</td>
+            <td><span class="badge badge-green">Auto</span></td>
+            <td class="muted mono">AZ-b unaffected</td>
+          </tr>
+          <tr>
+            <td>CPU &gt; 70% sustained</td>
+            <td><span class="badge badge-green">ASG alarm</span></td>
+            <td class="muted mono">CloudWatch</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:1.2rem; background:var(--surface2); border-radius:8px; padding:.8rem 1rem">
+        <p style="font-size:.9rem">
+          <strong class="accent">Key insight on NAT Gateways:</strong><br>
+          With one NAT Gateway, an AZ failure kills outbound internet for all private instances. With two — one per AZ — each AZ is fully independent for egress. The ~$35/month premium is the cost of that independence.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">8 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 8 — TRAFFIC FLOW
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s8">
+  <div class="slide-bar"></div>
+  <div class="section-label">Traffic Flow</div>
+  <h2>Request Path — <span class="accent">Browser to Data Layer</span></h2>
+
+  <div style="max-width:900px; margin-top:1.2rem">
+    <div style="display:grid; grid-template-columns:auto 1fr; gap:.8rem 1.2rem; align-items:start">
+
+      <div style="width:32px; height:32px; border-radius:50%; background:rgba(56,189,248,.2); display:flex; align-items:center; justify-content:center; color:var(--accent); font-weight:700">1</div>
+      <div class="card" style="padding:.8rem 1rem">
+        <span class="mono accent">GET http://project.ironhack-bootcamp-ericborba.work.gd/</span>
+        <span class="muted" style="font-size:.85rem; margin-left:.8rem">→ DNS resolves to ALB</span>
+      </div>
+
+      <div style="width:32px; height:32px; border-radius:50%; background:rgba(56,189,248,.2); display:flex; align-items:center; justify-content:center; color:var(--accent); font-weight:700">2</div>
+      <div class="card" style="padding:.8rem 1rem">
+        <strong>ALB</strong> receives request, checks <span class="mono accent2">web-servers-tg</span>, selects a healthy instance via round-robin
+        <span class="badge badge-green" style="margin-left:.6rem">6/6 healthy</span>
+      </div>
+
+      <div style="width:32px; height:32px; border-radius:50%; background:rgba(52,211,153,.2); display:flex; align-items:center; justify-content:center; color:var(--green); font-weight:700">3</div>
+      <div class="card" style="padding:.8rem 1rem">
+        <strong>App instance</strong> handles request:
+        <span class="muted" style="font-size:.85rem; display:block; margin-top:.3rem">
+          a) PUT → IMDSv2 token → GET instance-id, placement/availability-zone, instance-type<br>
+          b) TCP connect 10.0.21.10:3306, :5432 &amp; 10.0.22.10:3306, :5432 — measure latency
+        </span>
+      </div>
+
+      <div style="width:32px; height:32px; border-radius:50%; background:rgba(129,140,248,.2); display:flex; align-items:center; justify-content:center; color:var(--accent2); font-weight:700">4</div>
+      <div class="card" style="padding:.8rem 1rem">
+        <strong>Data servers</strong> respond to TCP handshake on 3306 / 5432
+        <span class="muted" style="font-size:.85rem; margin-left:.6rem">(no SQL query — port reachability probe)</span>
+        <span class="badge badge-green" style="margin-left:.4rem">1ms RTT</span>
+      </div>
+
+      <div style="width:32px; height:32px; border-radius:50%; background:rgba(251,191,36,.2); display:flex; align-items:center; justify-content:center; color:var(--yellow); font-weight:700">5</div>
+      <div class="card" style="padding:.8rem 1rem">
+        <strong>HTML response</strong> rendered with instance metadata + DB status → returned to browser via ALB
+        <span class="badge badge-green" style="margin-left:.6rem">HTTP 200</span>
+      </div>
+    </div>
+
+    <div style="margin-top:1rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:.7rem 1rem; font-size:.85rem; color:var(--muted)">
+      📋 Every step above is captured in <span class="mono">VPC Flow Logs → /ec2/apache/logs</span> &nbsp;·&nbsp;
+      Inbound (ALB→EC2) does <strong>not</strong> go through NAT Gateway &nbsp;·&nbsp;
+      Outbound (EC2→internet for updates) goes through NAT Gateway
+    </div>
+  </div>
+  <div class="slide-num">9 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 9 — LIVE DEMO
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s9">
+  <div class="slide-bar"></div>
+  <div class="section-label">Live Demo</div>
+  <h2>Demo — <span class="accent">See It Running</span></h2>
+
+  <div class="card-grid card-grid-2" style="margin-top:1.4rem; max-width:900px; gap:1.2rem">
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <h3 class="accent">Demo Steps</h3>
+        <ol style="list-style:decimal; padding-left:1.2rem; margin-top:.7rem">
+          <li style="margin-bottom:.5rem; font-size:.95rem">Open <span class="mono accent">project.ironhack-bootcamp-ericborba.work.gd</span> — show instance ID, AZ, DB status</li>
+          <li style="margin-bottom:.5rem; font-size:.95rem">Refresh multiple times — watch AZ and instance ID change (load distribution)</li>
+          <li style="margin-bottom:.5rem; font-size:.95rem">Hit <span class="mono accent">/health</span> via curl — show JSON response</li>
+          <li style="margin-bottom:.5rem; font-size:.95rem">Loop 12 requests — show requests hitting both AZs</li>
+          <li style="margin-bottom:.5rem; font-size:.95rem">CloudWatch dashboard — live CPU, 0 unhealthy hosts</li>
+          <li style="font-size:.95rem">Security: try <span class="mono">curl 10.0.11.x</span> — times out as expected</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h3 class="accent">Backup Screenshots</h3>
+        <ul style="font-size:.9rem; margin-top:.5rem">
+          <li style="margin-bottom:.3rem">App dashboard with DB status ONLINE</li>
+          <li style="margin-bottom:.3rem">Target group — 6/6 healthy instances</li>
+          <li style="margin-bottom:.3rem">CloudWatch dashboard (CPU + unhealthy=0)</li>
+          <li>ALB listeners and rules</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="accent">ALB DNS</h3>
+      <pre style="margin:.8rem 0; font-size:.78rem; word-break:break-all">$ curl -s http://web-alb-1083040517\
+  .eu-central-1.elb.amazonaws.com/health
+
+{
+  "status": "healthy",
+  "instance": "i-0364ba8c50d0d156e",
+  "az": "eu-central-1b",
+  "timestamp": "2026-05-08T08:38:59Z"
+}</pre>
+
+      <h3 class="accent" style="margin-top:1rem">Load Distribution Loop</h3>
+      <pre style="margin:.8rem 0; font-size:.78rem">$ for i in {1..6}; do curl -s \
+  .../health | python3 -c \
+  "import sys,json; d=json.load(sys.stdin);
+  print(d['az'], d['instance'][:14])"
+done
+
+eu-central-1a  i-0b3266258c1b...
+eu-central-1b  i-01846c7e7315...
+eu-central-1a  i-0fc60601b4e2...
+eu-central-1b  i-0ed658f0df3d...
+eu-central-1a  i-0c1afb0b6262...
+eu-central-1b  i-03646a08c50d...</pre>
+    </div>
+  </div>
+  <div class="slide-num">10 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 10 — CHALLENGES & SOLUTIONS
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s10">
+  <div class="slide-bar"></div>
+  <div class="section-label">Challenges</div>
+  <h2>Challenges &amp; Solutions</h2>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem; margin-top:1.4rem; max-width:1050px">
+
+    <div class="card">
+      <div style="display:flex; gap:.8rem; align-items:flex-start; margin-bottom:.6rem">
+        <span style="font-size:1.4rem">🔒</span>
+        <div>
+          <h3 class="red">AWS Certificate / HTTPS (443)</h3>
+          <p class="muted" style="font-size:.85rem">ACM cert issued — ALB 443 listener never responded</p>
+        </div>
+      </div>
+      <p style="font-size:.92rem; margin-bottom:.6rem">
+        Created an ACM certificate with the correct domain names. Added a 443 HTTPS listener to the ALB. Even with DNS validation complete and the cert in <strong>Issued</strong> state, HTTPS connections timed out — the listener never responded.
+      </p>
+      <p style="font-size:.92rem; color:var(--green)">
+        <strong>Status:</strong> Unresolved during the project. Likely cause: CNAME propagation delay combined with ALB SG rule ordering. Documented as a known limitation — HTTPS listed as the immediate next step.
+      </p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; gap:.8rem; align-items:flex-start; margin-bottom:.6rem">
+        <span style="font-size:1.4rem">🔒</span>
+        <div>
+          <h3 class="red">IMDSv2 in Node.js</h3>
+          <p class="muted" style="font-size:.85rem">Metadata returned empty — instance showed "unknown"</p>
+        </div>
+      </div>
+      <p style="font-size:.92rem; margin-bottom:.6rem">
+        Initial code did a simple <code class="mono" style="color:var(--yellow)">GET /meta-data/instance-id</code>. With IMDSv2 enforced, this returns nothing — a session token is required first.
+      </p>
+      <p style="font-size:.92rem; color:var(--green)">
+        <strong>Fix:</strong> Added a <code class="mono">PUT /latest/api/token</code> call first to get a 6-hour token, then used it in the metadata request headers. Now working correctly — and it's also the <em>secure</em> way to do it.
+      </p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; gap:.8rem; align-items:flex-start; margin-bottom:.6rem">
+        <span style="font-size:1.4rem">🔄</span>
+        <div>
+          <h3 class="red">AMI / ASG Node Server Startup</h3>
+          <p class="muted" style="font-size:.85rem">New ASG instances launched but served nothing</p>
+        </div>
+      </div>
+      <p style="font-size:.92rem; margin-bottom:.6rem">
+        The <strong>ami-appserver</strong> launch template baked the AMI with Node.js installed but the app service not enabled on boot. Every time ASG replaced an instance, the new EC2 launched healthy at OS level but served no traffic — health checks failed until I SSH'd in and ran <code class="mono" style="color:var(--yellow)">node server.js</code> manually.
+      </p>
+      <p style="font-size:.92rem; color:var(--green)">
+        <strong>Fix:</strong> Added a <code class="mono">systemd</code> unit file with <code class="mono">Restart=always</code> and <code class="mono">WantedBy=multi-user.target</code>. Re-baked the AMI. ASG instances now self-start on launch.
+      </p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; gap:.8rem; align-items:flex-start; margin-bottom:.6rem">
+        <span style="font-size:1.4rem">💡</span>
+        <div>
+          <h3 class="accent">What I'd Do Differently</h3>
+          <p class="muted" style="font-size:.85rem">With the benefit of hindsight</p>
+        </div>
+      </div>
+      <ul style="font-size:.92rem">
+        <li style="margin-bottom:.4rem">Start with <strong>EC2 User Data</strong> for auto-bootstrap instead of manual deploy.sh — prerequisite for ASG</li>
+        <li style="margin-bottom:.4rem">Set up <strong>Terraform from day one</strong> — manual console clicks create config drift that's hard to document</li>
+        <li>Plan <strong>HTTPS first</strong> — adding it after the fact requires DNS changes</li>
+      </ul>
+    </div>
+  </div>
+  <div class="slide-num">11 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 11 — COST ANALYSIS
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s11">
+  <div class="slide-bar"></div>
+  <div class="section-label">Cost Analysis</div>
+  <h2>Monthly Cost — <span class="yellow">~$185 / month</span></h2>
+
+  <div style="display:grid; grid-template-columns:1.1fr 1fr; gap:1.4rem; margin-top:1.2rem; max-width:1050px">
+    <div class="card">
+      <h3 class="yellow">Itemised Breakdown</h3>
+      <table style="margin-top:.8rem">
+        <thead>
+          <tr><th>Resource</th><th>Detail</th><th style="text-align:right">Monthly</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>EC2 — App Tier</td>
+            <td class="muted" style="font-size:.85rem">6 × t3.micro</td>
+            <td style="text-align:right" class="mono">~$50</td>
+          </tr>
+          <tr>
+            <td>EC2 — Data Tier</td>
+            <td class="muted" style="font-size:.85rem">2 × t3.micro</td>
+            <td style="text-align:right" class="mono">~$17</td>
+          </tr>
+          <tr>
+            <td><strong class="yellow">NAT Gateways</strong></td>
+            <td class="muted" style="font-size:.85rem">2 × $0.048/hr</td>
+            <td style="text-align:right" class="mono yellow"><strong>~$71</strong></td>
+          </tr>
+          <tr>
+            <td>ALB</td>
+            <td class="muted" style="font-size:.85rem">hours + LCUs</td>
+            <td style="text-align:right" class="mono">~$24</td>
+          </tr>
+          <tr>
+            <td>Elastic IPs</td>
+            <td class="muted" style="font-size:.85rem">2 unattached</td>
+            <td style="text-align:right" class="mono red">~$7</td>
+          </tr>
+          <tr>
+            <td>EBS + CloudWatch</td>
+            <td class="muted" style="font-size:.85rem">storage + metrics</td>
+            <td style="text-align:right" class="mono">~$15</td>
+          </tr>
+          <tr style="background:var(--surface2)">
+            <td><strong>Total</strong></td>
+            <td></td>
+            <td style="text-align:right" class="mono yellow"><strong>~$184</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:1rem">
+        <h3 class="green">Immediate Optimization</h3>
+        <div style="margin-top:.7rem; font-size:.9rem">
+          <div style="display:flex; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--border)">
+            <span>Release 2 unattached EIPs</span>
+            <span class="green mono">−$7/mo</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:.4rem 0; border-bottom:1px solid var(--border)">
+            <span>1-yr Reserved Instances</span>
+            <span class="green mono">−$25/mo</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; padding:.4rem 0; font-weight:700">
+            <span>Optimised total</span>
+            <span class="green mono">~$152/mo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="accent">Biggest Cost Driver</h3>
+        <p style="margin-top:.6rem; font-size:.9rem">
+          <span class="yellow">NAT Gateways = 38% of the bill.</span><br><br>
+          Each NAT Gateway costs <strong>$0.048/hr</strong> (~$35/month) just to exist, regardless of traffic. This is the premium for managed, HA networking.<br><br>
+          Alternative: self-managed NAT instance (~$8/month for t3.nano) — but requires patching, monitoring, and HA setup.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">12 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 12 — IMPROVEMENTS
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s12">
+  <div class="slide-bar"></div>
+  <div class="section-label">Improvements</div>
+  <h2>What's Next — <span class="accent2">Production Roadmap</span></h2>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.4rem; margin-top:1.4rem; max-width:1050px">
+
+    <div>
+      <h3 class="accent" style="margin-bottom:.8rem">Short-Term (0–3 months)</h3>
+
+      <div style="border-left:3px solid var(--accent); padding:.7rem 1rem; background:var(--surface); border-radius:0 8px 8px 0; margin-bottom:.7rem">
+        <div style="font-weight:600; margin-bottom:.3rem">1. HTTPS with ACM Certificate</div>
+        <div class="muted" style="font-size:.88rem">Free cert + HTTPS listener + HTTP→HTTPS redirect. The ALB SG already has port 443 open. ~2 hours of work.</div>
+      </div>
+
+      <div style="border-left:3px solid var(--accent2); padding:.7rem 1rem; background:var(--surface); border-radius:0 8px 8px 0; margin-bottom:.7rem">
+        <div style="font-weight:600; margin-bottom:.3rem">2. RDS Multi-AZ</div>
+        <div class="muted" style="font-size:.88rem">Replace EC2 DB simulation. Automated backups, 7-day PITR, ~60s auto-failover. Adds ~$25/month.</div>
+      </div>
+
+      <div style="border-left:3px solid var(--green); padding:.7rem 1rem; background:var(--surface); border-radius:0 8px 8px 0; margin-bottom:.7rem">
+        <div style="font-weight:600; margin-bottom:.3rem">3. ASG Target Tracking Policy <span class="badge badge-green" style="font-size:.75rem">ASG deployed ✓</span></div>
+        <div class="muted" style="font-size:.88rem">asg-appserver-tier is live (min=2, desired=6, max=6). Next: add target tracking at 60% CPU for smooth auto-scaling instead of single-threshold alarm.</div>
+      </div>
+
+      <div style="border-left:3px solid var(--yellow); padding:.7rem 1rem; background:var(--surface); border-radius:0 8px 8px 0">
+        <div style="font-weight:600; margin-bottom:.3rem">4. AWS WAF on ALB</div>
+        <div class="muted" style="font-size:.88rem">OWASP Core Rule Set + IP reputation list. ~$5/month + $0.60/million requests.</div>
+      </div>
+    </div>
+
+    <div>
+      <h3 class="accent2" style="margin-bottom:.8rem">Long-Term (3–12 months)</h3>
+
+      <div style="border-left:3px solid var(--accent2); padding:.7rem 1rem; background:var(--surface); border-radius:0 8px 8px 0; margin-bottom:.7rem">
+        <div style="font-weight:600; margin-bottom:.3rem">5. Infrastructure as Code (Terraform)</div>
+        <div class="muted" style="font-size:.88rem">Full stack reproducible with <code class="mono">terraform apply</code>. Version-controlled, reviewable, drift-detectable.</div>
+      </div>
+
+      <div style="border-left:3px solid var(--green); padding:.7rem 1rem; background:var(--surface); border-radius:0 8px 8px 0; margin-bottom:.7rem">
+        <div style="font-weight:600; margin-bottom:.3rem">6. CI/CD Pipeline</div>
+        <div class="muted" style="font-size:.88rem">GitHub Actions → CodeDeploy → ASG rolling update. Zero-downtime deploys with health-check gating and auto-rollback.</div>
+      </div>
+
+      <div style="border-left:3px solid var(--yellow); padding:.7rem 1rem; background:var(--surface); border-radius:0 8px 8px 0; margin-bottom:.7rem">
+        <div style="font-weight:600; margin-bottom:.3rem">7. Multi-Region DR (Pilot Light)</div>
+        <div class="muted" style="font-size:.88rem">Pilot light in eu-west-1. Route 53 health check failover. RTO &lt; 15 min · RPO &lt; 5 min.</div>
+      </div>
+
+      <div style="background:var(--surface2); border-radius:8px; padding:.8rem 1rem; font-size:.88rem">
+        <strong class="muted">Current limitations:</strong><br>
+        • No HTTPS (data in transit unencrypted)<br>
+        • No managed backups (EC2 DB has no snapshots)<br>
+        • No secrets management for future DB credentials<br>
+        <span style="color:var(--green)">✓ Auto Scaling Group deployed (asg-appserver-tier)</span><br>
+        <span style="color:var(--green)">✓ CloudWatch alarms active (CPU, unhealthy hosts, NAT egress)</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:1.6rem; max-width:1050px">
+    <h3 class="yellow" style="margin-bottom:.8rem">How This Scales — Cost at Different Stages</h3>
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>App Tier</th>
+            <th>Data Tier</th>
+            <th style="text-align:right">Est. Monthly</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-blue">Current — dev</span></td>
+            <td class="muted" style="font-size:.85rem">6 × t3.micro + 2 NAT GW + 1 ALB</td>
+            <td class="muted" style="font-size:.85rem">2 × EC2 simulation</td>
+            <td style="text-align:right" class="mono yellow">~$185</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-green">Small prod</span></td>
+            <td class="muted" style="font-size:.85rem">6 × t3.micro (reserved)</td>
+            <td class="muted" style="font-size:.85rem">RDS t3.medium Multi-AZ</td>
+            <td style="text-align:right" class="mono green">~$280</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-yellow">Medium prod</span></td>
+            <td class="muted" style="font-size:.85rem">6–20 × t3.small (ASG)</td>
+            <td class="muted" style="font-size:.85rem">RDS r6g.large Multi-AZ</td>
+            <td style="text-align:right" class="mono yellow">$600–1,200</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-red">Large prod</span></td>
+            <td class="muted" style="font-size:.85rem">20+ app + ElastiCache + 2 ALBs</td>
+            <td class="muted" style="font-size:.85rem">RDS r6g.xlarge Multi-AZ</td>
+            <td style="text-align:right" class="mono red">$2,000+</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="slide-num">13 / 14</div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════════
+     SLIDE 13 — Q&A
+═══════════════════════════════════════════════════════════════════════ -->
+<section class="slide" id="s13">
+  <div class="slide-bar"></div>
+
+  <div style="max-width:800px">
+    <div class="section-label">Q &amp; A</div>
+    <h1 style="margin-bottom:1rem">Questions?</h1>
+    <p class="muted" style="font-size:1.1rem; margin-bottom:2.5rem">Defend the decisions · discuss the trade-offs</p>
+
+    <div class="card-grid card-grid-2" style="margin-bottom:2rem; gap:1rem">
+      <div class="card" style="padding:1rem 1.2rem">
+        <p class="muted" style="font-size:.8rem; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.1em">Live App</p>
+        <p class="mono accent" style="font-size:.88rem; word-break:break-all">http://project.ironhack-bootcamp-ericborba.work.gd</p>
+      </div>
+      <div class="card" style="padding:1rem 1.2rem">
+        <p class="muted" style="font-size:.8rem; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.1em">ALB DNS</p>
+        <p class="mono accent" style="font-size:.82rem; word-break:break-all">web-alb-1083040517.eu-central-1.elb.amazonaws.com</p>
+      </div>
+      <div class="card" style="padding:1rem 1.2rem">
+        <p class="muted" style="font-size:.8rem; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.1em">Repository</p>
+        <p class="mono accent" style="font-size:.88rem">ce-project-1-three-tier-architecture</p>
+      </div>
+      <div class="card" style="padding:1rem 1.2rem">
+        <p class="muted" style="font-size:.8rem; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.1em">Region</p>
+        <p class="mono accent" style="font-size:.88rem">eu-central-1 (Frankfurt)</p>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:1rem; flex-wrap:wrap">
+      <span class="badge badge-green">6/6 targets healthy</span>
+      <span class="badge badge-green">ASG deployed (min=2 max=6)</span>
+      <span class="badge badge-blue">Multi-AZ NAT Gateways</span>
+      <span class="badge badge-blue">VPC Flow Logs active</span>
+      <span class="badge badge-blue">CloudWatch 5 alarms</span>
+      <span class="badge badge-blue">Bastion SSH access</span>
+      <span class="badge badge-yellow">~$185/month</span>
+      <span class="badge badge-blue">IMDSv2 enforced</span>
+    </div>
+
+    <p style="margin-top:2.5rem; color:var(--muted)">Eric Borba &nbsp;·&nbsp; Ironhack Cloud Engineering Bootcamp &nbsp;·&nbsp; May 2026</p>
+  </div>
+  <div class="slide-num">14 / 14</div>
+</section>
+
+
+<!-- Nav Controls -->
+<div id="nav">
+  <button onclick="prevSlide()">← Prev</button>
+  <span id="nav-label">1 / 13</span>
+  <button onclick="nextSlide()">Next →</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+
+function goTo(n) {
+  current = Math.max(0, Math.min(slides.length - 1, n));
+  slides[current].scrollIntoView({ behavior: 'smooth' });
+  document.getElementById('nav-label').textContent = (current + 1) + ' / ' + slides.length;
+}
+function nextSlide() { goTo(current + 1); }
+function prevSlide() { goTo(current - 1); }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp') { e.preventDefault(); prevSlide(); }
+});
+
+// Update nav label on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      current = Array.from(slides).indexOf(entry.target);
+      document.getElementById('nav-label').textContent = (current + 1) + ' / ' + slides.length;
+    }
+  });
+}, { threshold: 0.6 });
+slides.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
